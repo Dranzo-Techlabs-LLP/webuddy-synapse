@@ -58,7 +58,7 @@ fn prepare_headers(headers: &mut HeaderMap) {
 }
 
 #[pyclass]
-struct MSC4108v2025RendezvousHandler {
+struct MSC4388RendezvousHandler {
     clock: PyObject,
     sessions: BTreeMap<Ulid, Session>,
     capacity: usize,
@@ -66,7 +66,7 @@ struct MSC4108v2025RendezvousHandler {
     ttl: Duration,
 }
 
-impl MSC4108v2025RendezvousHandler {
+impl MSC4388RendezvousHandler {
     /// Check the length of the data parameter and throw error if invalid.
     fn check_data_length(&self, data: &str) -> PyResult<()> {
         let data_length = data.len() as u64;
@@ -98,7 +98,7 @@ impl MSC4108v2025RendezvousHandler {
 }
 
 #[pymethods]
-impl MSC4108v2025RendezvousHandler {
+impl MSC4388RendezvousHandler {
     #[new]
     #[pyo3(signature = (homeserver, /, capacity=100, max_content_length=4*1024, eviction_interval=60*1000, ttl=2*60*1000))]
     fn new(
@@ -324,7 +324,7 @@ impl MSC4108v2025RendezvousHandler {
             return Err(SynapseError::new(
                 StatusCode::CONFLICT,
                 "sequence_token does not match".to_owned(),
-                "IO_ELEMENT_MSC4108_CONCURRENT_WRITE",
+                "IO_ELEMENT_MSC4388_CONCURRENT_WRITE",
                 None,
                 Some(headers),
             ));
@@ -365,9 +365,9 @@ impl MSC4108v2025RendezvousHandler {
 }
 
 pub fn register_module(py: Python<'_>, m: &Bound<'_, PyModule>) -> PyResult<()> {
-    let child_module = PyModule::new(py, "msc4108v2025_rendezvous")?;
+    let child_module = PyModule::new(py, "msc4388_rendezvous")?;
 
-    child_module.add_class::<MSC4108v2025RendezvousHandler>()?;
+    child_module.add_class::<MSC4388RendezvousHandler>()?;
 
     m.add_submodule(&child_module)?;
 
@@ -375,7 +375,7 @@ pub fn register_module(py: Python<'_>, m: &Bound<'_, PyModule>) -> PyResult<()> 
     // synapse.synapse_rust import rendezvous` work.
     py.import("sys")?
         .getattr("modules")?
-        .set_item("synapse.synapse_rust.msc4108v2025_rendezvous", child_module)?;
+        .set_item("synapse.synapse_rust.msc4388_rendezvous", child_module)?;
 
     Ok(())
 }

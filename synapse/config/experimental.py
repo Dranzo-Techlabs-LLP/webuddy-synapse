@@ -548,25 +548,23 @@ class ExperimentalConfig(Config):
                 ("experimental", "msc4108_delegation_endpoint"),
             )
 
-        # MSC4108: Mechanism to allow OAuth 2.0 API sign in and E2EE set up via QR code - 2025 version:
-        msc4108v2025_mode = experimental.get("msc4108v2025_mode", "off")
+        # MSC4388: Secure out-of-band channel for sign in with QR:
+        msc4388_mode = experimental.get("msc4388_mode", "off")
 
-        if ["off", "public", "authenticated"].count(msc4108v2025_mode) != 1:
+        if ["off", "public", "authenticated"].count(msc4388_mode) != 1:
             raise ConfigError(
-                "msc4108v2025_mode must be one of 'off', 'public' or 'authenticated'",
-                ("experimental", "msc4108v2025_mode"),
+                "msc4388_mode must be one of 'off', 'public' or 'authenticated'",
+                ("experimental", "msc4388_mode"),
             )
-        self.msc4108v2025_enabled: bool = msc4108v2025_mode != "off"
-        self.msc4108v2025_requires_authentication: bool = (
-            msc4108v2025_mode == "authenticated"
-        )
+        self.msc4388_enabled: bool = msc4388_mode != "off"
+        self.msc4388_requires_authentication: bool = msc4388_mode == "authenticated"
 
-        if self.msc4108v2025_enabled and not (
+        if self.msc4388_enabled and not (
             config.get("matrix_authentication_service") or {}
         ).get("enabled", False):
             raise ConfigError(
-                "MSC4108 2025 version requires matrix_authentication_service to be enabled",
-                ("experimental", "msc4108v2025_enabled"),
+                "MSC4388 requires matrix_authentication_service to be enabled",
+                ("experimental", "msc4388_enabled"),
             )
 
         # MSC4133: Custom profile fields

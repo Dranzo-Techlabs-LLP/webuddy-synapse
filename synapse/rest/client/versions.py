@@ -169,10 +169,8 @@ class VersionsRestServlet(RestServlet):
                             is not None
                         )
                     ),
-                    # MSC4108: Mechanism to allow OIDC sign in and E2EE set up via QR code - 2025 version
-                    "io.element.msc4108": (
-                        self.config.experimental.msc4108v2025_enabled
-                    ),
+                    # MSC4388: Secure out-of-band channel for sign in with QR
+                    "io.element.msc4388": (self.config.experimental.msc4388_enabled),
                     # MSC4140: Delayed events
                     "org.matrix.msc4140": bool(self.config.server.max_event_delay_ms),
                     # Simplified sliding sync

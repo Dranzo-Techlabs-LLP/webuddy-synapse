@@ -68,17 +68,17 @@ class MSC4108RendezvousServlet(RestServlet):
         self._handler.handle_post(request)
 
 
-class MSC4108v2025CreateRendezvousServlet(RestServlet):
+class MSC4388CreateRendezvousServlet(RestServlet):
     PATTERNS = client_patterns(
-        "/io.element.msc4108/rendezvous$", releases=[], v1=False, unstable=True
+        "/io.element.msc4388/rendezvous$", releases=[], v1=False, unstable=True
     )
 
     def __init__(self, hs: "HomeServer") -> None:
         super().__init__()
-        self._handler = hs.get_msc4108v2025_rendezvous_handler()
+        self._handler = hs.get_msc4388_rendezvous_handler()
         self.auth = hs.get_auth()
         self.require_authentication = (
-            hs.config.experimental.msc4108v2025_requires_authentication
+            hs.config.experimental.msc4388_requires_authentication
         )
 
     async def on_POST(self, request: SynapseRequest) -> None:
@@ -88,9 +88,9 @@ class MSC4108v2025CreateRendezvousServlet(RestServlet):
         self._handler.handle_post(request)
 
 
-class MSC4108v2025UpdateRendezvousServlet(RestServlet):
+class MSC4388UpdateRendezvousServlet(RestServlet):
     PATTERNS = client_patterns(
-        "/io.element.msc4108/rendezvous/(?P<rendezvous_id>[^/]+)$",
+        "/io.element.msc4388/rendezvous/(?P<rendezvous_id>[^/]+)$",
         releases=[],
         v1=False,
         unstable=True,
@@ -98,7 +98,7 @@ class MSC4108v2025UpdateRendezvousServlet(RestServlet):
 
     def __init__(self, hs: "HomeServer") -> None:
         super().__init__()
-        self._handler = hs.get_msc4108v2025_rendezvous_handler()
+        self._handler = hs.get_msc4388_rendezvous_handler()
 
     def on_GET(self, request: SynapseRequest, rendezvous_id: str) -> None:
         self._handler.handle_get(request, rendezvous_id)
@@ -117,6 +117,6 @@ def register_servlets(hs: "HomeServer", http_server: HttpServer) -> None:
     if hs.config.experimental.msc4108_delegation_endpoint is not None:
         MSC4108DelegationRendezvousServlet(hs).register(http_server)
 
-    if hs.config.experimental.msc4108v2025_enabled:
-        MSC4108v2025CreateRendezvousServlet(hs).register(http_server)
-        MSC4108v2025UpdateRendezvousServlet(hs).register(http_server)
+    if hs.config.experimental.msc4388_enabled:
+        MSC4388CreateRendezvousServlet(hs).register(http_server)
+        MSC4388UpdateRendezvousServlet(hs).register(http_server)

@@ -29,12 +29,12 @@ from tests import unittest
 from tests.unittest import checked_cast, override_config
 from tests.utils import HAS_AUTHLIB
 
-msc4108_endpoint = "/_matrix/client/unstable/io.element.msc4108/rendezvous"
+rz_endpoint = "/_matrix/client/unstable/io.element.msc4388/rendezvous"
 
 
 class RendezvousServletTestCase(unittest.HomeserverTestCase):
     """
-    Test the experimental MSC4108 rendezvous endpoint with the latest behaviour.
+    Test the experimental MSC4388 rendezvous endpoint.
     """
 
     servlets = [
@@ -121,18 +121,18 @@ class RendezvousServletTestCase(unittest.HomeserverTestCase):
         return "mock_token_" + username + "_" + device_id
 
     def test_disabled(self) -> None:
-        channel = self.make_request("POST", msc4108_endpoint, {}, access_token=None)
+        channel = self.make_request("POST", rz_endpoint, {}, access_token=None)
         self.assertEqual(channel.code, 404)
 
     @override_config(
         {
             "experimental_features": {
-                "msc4108v2025_mode": "off",
+                "msc4388_mode": "off",
             },
         }
     )
     def test_off(self) -> None:
-        channel = self.make_request("POST", msc4108_endpoint, {}, access_token=None)
+        channel = self.make_request("POST", rz_endpoint, {}, access_token=None)
         self.assertEqual(channel.code, 404)
 
     @unittest.skip_unless(HAS_AUTHLIB, "requires authlib")
@@ -145,7 +145,7 @@ class RendezvousServletTestCase(unittest.HomeserverTestCase):
                 "endpoint": "https://issuer",
             },
             "experimental_features": {
-                "msc4108v2025_mode": "public",
+                "msc4388_mode": "public",
             },
         }
     )
@@ -161,7 +161,7 @@ class RendezvousServletTestCase(unittest.HomeserverTestCase):
         # We can post arbitrary data to the endpoint
         channel = self.make_request(
             "POST",
-            msc4108_endpoint,
+            rz_endpoint,
             {"data": "foo=bar"},
             access_token=None,
         )
@@ -171,7 +171,7 @@ class RendezvousServletTestCase(unittest.HomeserverTestCase):
         expires_ts = channel.json_body["expires_ts"]
         self.assertGreater(expires_ts, self.hs.get_clock().time_msec())
 
-        session_endpoint = msc4108_endpoint + f"/{rendezvous_id}"
+        session_endpoint = rz_endpoint + f"/{rendezvous_id}"
 
         # We can get the data back
         channel = self.make_request(
@@ -207,7 +207,7 @@ class RendezvousServletTestCase(unittest.HomeserverTestCase):
 
         self.assertEqual(channel.code, 409)
         self.assertEqual(
-            channel.json_body["errcode"], "IO_ELEMENT_MSC4108_CONCURRENT_WRITE"
+            channel.json_body["errcode"], "IO_ELEMENT_MSC4388_CONCURRENT_WRITE"
         )
 
         # We should get the updated data
@@ -251,7 +251,7 @@ class RendezvousServletTestCase(unittest.HomeserverTestCase):
                 "endpoint": "https://issuer",
             },
             "experimental_features": {
-                "msc4108v2025_mode": "authenticated",
+                "msc4388_mode": "authenticated",
             },
         }
     )
@@ -270,7 +270,7 @@ class RendezvousServletTestCase(unittest.HomeserverTestCase):
         # This should fail without authentication:
         channel = self.make_request(
             "POST",
-            msc4108_endpoint,
+            rz_endpoint,
             {"data": "foo=bar"},
             access_token=None,
         )
@@ -279,7 +279,7 @@ class RendezvousServletTestCase(unittest.HomeserverTestCase):
         # This should work as we are now authenticated
         channel = self.make_request(
             "POST",
-            msc4108_endpoint,
+            rz_endpoint,
             {"data": "foo=bar"},
             access_token=alice_token,
         )
@@ -289,7 +289,7 @@ class RendezvousServletTestCase(unittest.HomeserverTestCase):
         expires_ts = channel.json_body["expires_ts"]
         self.assertGreater(expires_ts, self.hs.get_clock().time_msec())
 
-        session_endpoint = msc4108_endpoint + f"/{rendezvous_id}"
+        session_endpoint = rz_endpoint + f"/{rendezvous_id}"
 
         # We can get the data back without authentication
         channel = self.make_request(
@@ -355,7 +355,7 @@ class RendezvousServletTestCase(unittest.HomeserverTestCase):
                 "endpoint": "https://issuer",
             },
             "experimental_features": {
-                "msc4108v2025_mode": "public",
+                "msc4388_mode": "public",
             },
         }
     )
@@ -366,12 +366,12 @@ class RendezvousServletTestCase(unittest.HomeserverTestCase):
         # Start a new session
         channel = self.make_request(
             "POST",
-            msc4108_endpoint,
+            rz_endpoint,
             {"data": "foo=bar"},
             access_token=None,
         )
         self.assertEqual(channel.code, 200)
-        session_endpoint = msc4108_endpoint + "/" + channel.json_body["id"]
+        session_endpoint = rz_endpoint + "/" + channel.json_body["id"]
 
         # Sanity check that we can get the data back
         channel = self.make_request(
@@ -403,7 +403,7 @@ class RendezvousServletTestCase(unittest.HomeserverTestCase):
                 "endpoint": "https://issuer",
             },
             "experimental_features": {
-                "msc4108v2025_mode": "public",
+                "msc4388_mode": "public",
             },
         }
     )
@@ -415,12 +415,12 @@ class RendezvousServletTestCase(unittest.HomeserverTestCase):
         # Start a new session
         channel = self.make_request(
             "POST",
-            msc4108_endpoint,
+            rz_endpoint,
             {"data": "foo=bar"},
             access_token=None,
         )
         self.assertEqual(channel.code, 200)
-        session_endpoint = msc4108_endpoint + "/" + channel.json_body["id"]
+        session_endpoint = rz_endpoint + "/" + channel.json_body["id"]
 
         # Sanity check that we can get the data back
         channel = self.make_request(
@@ -438,7 +438,7 @@ class RendezvousServletTestCase(unittest.HomeserverTestCase):
         for _ in range(100):
             channel = self.make_request(
                 "POST",
-                msc4108_endpoint,
+                rz_endpoint,
                 {"data": "foo=bar"},
                 access_token=None,
             )
@@ -475,7 +475,7 @@ class RendezvousServletTestCase(unittest.HomeserverTestCase):
                 "endpoint": "https://issuer",
             },
             "experimental_features": {
-                "msc4108v2025_mode": "public",
+                "msc4388_mode": "public",
             },
         }
     )
@@ -487,12 +487,12 @@ class RendezvousServletTestCase(unittest.HomeserverTestCase):
         # Start a new session
         channel = self.make_request(
             "POST",
-            msc4108_endpoint,
+            rz_endpoint,
             {"data": "foo=bar"},
             access_token=None,
         )
         self.assertEqual(channel.code, 200)
-        session_endpoint = msc4108_endpoint + "/" + channel.json_body["id"]
+        session_endpoint = rz_endpoint + "/" + channel.json_body["id"]
         # We advance the clock to make sure that this entry is the "lowest" in the session list
         self.reactor.advance(1)
 
@@ -509,7 +509,7 @@ class RendezvousServletTestCase(unittest.HomeserverTestCase):
         for _ in range(200):
             channel = self.make_request(
                 "POST",
-                msc4108_endpoint,
+                rz_endpoint,
                 {"data": "foo=bar"},
                 access_token=None,
             )
@@ -534,7 +534,7 @@ class RendezvousServletTestCase(unittest.HomeserverTestCase):
                 "endpoint": "https://issuer",
             },
             "experimental_features": {
-                "msc4108v2025_mode": "public",
+                "msc4388_mode": "public",
             },
         }
     )
@@ -548,7 +548,7 @@ class RendezvousServletTestCase(unittest.HomeserverTestCase):
         for invalid_data in invalid_datas:
             channel = self.make_request(
                 "POST",
-                msc4108_endpoint,
+                rz_endpoint,
                 {"data": invalid_data},
                 access_token=None,
             )
@@ -558,7 +558,7 @@ class RendezvousServletTestCase(unittest.HomeserverTestCase):
         # Make a valid request
         channel = self.make_request(
             "POST",
-            msc4108_endpoint,
+            rz_endpoint,
             {"data": "test"},
             access_token=None,
         )
@@ -566,7 +566,7 @@ class RendezvousServletTestCase(unittest.HomeserverTestCase):
         rendezvous_id = channel.json_body["id"]
         sequence_token = channel.json_body["sequence_token"]
 
-        session_endpoint = msc4108_endpoint + f"/{rendezvous_id}"
+        session_endpoint = rz_endpoint + f"/{rendezvous_id}"
 
         # We can't update the data with invalid data
         for invalid_data in invalid_datas:
@@ -589,7 +589,7 @@ class RendezvousServletTestCase(unittest.HomeserverTestCase):
                 "endpoint": "https://issuer",
             },
             "experimental_features": {
-                "msc4108v2025_mode": "public",
+                "msc4388_mode": "public",
             },
         }
     )
@@ -601,7 +601,7 @@ class RendezvousServletTestCase(unittest.HomeserverTestCase):
 
         channel = self.make_request(
             "POST",
-            msc4108_endpoint,
+            rz_endpoint,
             {"data": too_long_data},
             access_token=None,
         )
@@ -611,7 +611,7 @@ class RendezvousServletTestCase(unittest.HomeserverTestCase):
         # Make a valid request
         channel = self.make_request(
             "POST",
-            msc4108_endpoint,
+            rz_endpoint,
             {"data": "test"},
             access_token=None,
         )
@@ -619,7 +619,7 @@ class RendezvousServletTestCase(unittest.HomeserverTestCase):
         rendezvous_id = channel.json_body["id"]
         sequence_token = channel.json_body["sequence_token"]
 
-        session_endpoint = msc4108_endpoint + f"/{rendezvous_id}"
+        session_endpoint = rz_endpoint + f"/{rendezvous_id}"
 
         # We can't update the data with invalid data
         channel = self.make_request(

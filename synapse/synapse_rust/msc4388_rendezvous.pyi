@@ -14,15 +14,15 @@ from twisted.web.iweb import IRequest
 
 from synapse.server import HomeServer
 
-class MSC4108v2025RendezvousHandler:
+class MSC4388RendezvousHandler:
     def __init__(
         self,
         homeserver: HomeServer,
         /,
         capacity: int = 100,  # This should be configurable
-        max_content_length: int = 4 * 1024,  # MSC4108 specifies maximum of 4KB
+        max_content_length: int = 4 * 1024,  # MSC4388 specifies maximum of 4KB
         eviction_interval: int = 60 * 1000,
-        ttl: int = 2 * 60 * 1000,  # MSC4108 specifies minimum of 120 seconds
+        ttl: int = 2 * 60 * 1000,  # MSC4388 specifies minimum of 120 seconds
     ) -> None: ...
     def handle_post(self, request: IRequest) -> None: ...
     def handle_get(self, request: IRequest, session_id: str) -> None: ...
