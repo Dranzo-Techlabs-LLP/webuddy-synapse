@@ -3986,13 +3986,13 @@ properties:
               type: string
               description: SAML attribute for which to allow logins.
             value:
-              type: string
+              type: ["boolean", "string"]
               description: Value the SAML attribute must match.
             one_of:
               type: array
               description: List of values the SAML attribute must all match.
               items:
-                type: string
+                type: ["boolean", "string"]
           required:
             - attribute
       idp_entityid:
